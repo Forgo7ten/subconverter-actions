@@ -87,7 +87,7 @@ def main(argv=None):
     ap.add_argument('--check',action='store_true',help='Fail if outputs would differ; do not modify any file')
     args=ap.parse_args(argv)
     canonical=yaml.safe_load(NATIVE.read_text(encoding='utf-8'))
-    if len(canonical['proxy-groups'])!=25 or 'proxy-providers' in canonical or len(canonical['rule-providers'])!=23:
+    if len(canonical['proxy-groups'])!=26 or 'proxy-providers' in canonical or len(canonical['rule-providers'])!=23:
         raise ValueError('Canonical counts changed; review mihomo-native.yaml before rebuilding')
     expected=outputs_from(canonical)
     for path,content in expected.items():

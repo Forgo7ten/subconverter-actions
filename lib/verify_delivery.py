@@ -14,7 +14,7 @@ from .build_templates import ROOT, outputs_from
 from .providers import extract_providers, provider_entries, read_interactive, render_config, write_output
 from .finalize_converted import prepare, save
 
-ROOT_GROUPS=25
+ROOT_GROUPS=26
 PROVIDERS=('00_personal','10_hneko','20_poke','30_mojie')
 
 
@@ -29,7 +29,7 @@ def main(argv=None):
     results=[]
     canonical=yaml.safe_load((ROOT/'mihomo-native.yaml').read_text(encoding='utf-8'))
     names=[g['name'] for g in canonical['proxy-groups']]
-    check(results,len(names)==ROOT_GROUPS and len(names)==len(set(names)), '25 unique canonical groups')
+    check(results,len(names)==ROOT_GROUPS and len(names)==len(set(names)), '26 unique canonical groups')
     check(results,'proxy-providers' not in canonical,'canonical has no active subscription providers')
     check(results,list(canonical).index('rules') < list(canonical).index('rule-providers'),'rule providers follow rules')
     check(results,len(canonical['rule-providers'])==23 and len(canonical['rules'])==32,'23 rule providers and 32 rules')
@@ -51,13 +51,19 @@ def main(argv=None):
     group={g['name']:g for g in canonical['proxy-groups']}
     common=[g for g in names if g in ('🍎 苹果服务','🎮 游戏平台','🌐 国外可直连','🌐 宽泛PROXY')]
     check(results,all(len(group[g]['proxies'])==14 for g in common),'14 candidates in common business groups')
-    check(results,len(group['🤖 AI 服务']['proxies'])==15,'15 candidates in AI group')
+    check(results,len(group['🤖 AI 服务']['proxies'])==16,'16 candidates in AI group')
+    check(results,group['🤖 AI 服务']['include-all-providers'] is True,'AI group includes all providers')
+    check(results,group['🤖 AI 服务']['proxies'].index('🚀 PROXY2')==group['🤖 AI 服务']['proxies'].index('🌍 国外流量')+1,'PROXY2 follows foreign traffic in AI group')
+    check(results,group['🌐 国外可直连']['proxies'][:2]==['🌍 国外流量','🎯 国内流量'],'foreign-directable candidate order')
+    check(results,group['🚀 PROXY2']['proxies']==['🇭🇰 香港 手动','🇹🇼 台湾 手动','🇯🇵 日本 手动','🇸🇬 新加坡 手动','🇺🇸 美国 手动','🌐 其它地区 手动','DIRECT'] and group['🚀 PROXY2']['include-all-providers'] is True,'PROXY2 keeps manual groups and all providers')
+    check(results,names.index('🚀 PROXY2')==names.index('🛫 链式前置')+1,'PROXY2 follows chain selector')
+    check(results,names[-6:]==['🇭🇰 香港 手动','🇹🇼 台湾 手动','🇯🇵 日本 手动','🇸🇬 新加坡 手动','🇺🇸 美国 手动','🌐 其它地区 手动'],'regional manual groups ordered at end')
     check(results,group['🌐 宽泛PROXY']['proxies'][:2]==['🌍 国外流量','🎯 国内流量'],'broad proxy candidate order')
     check(results,group['🛑 广告拦截']['proxies']==['REJECT','DIRECT','🎯 国内流量','🌍 国外流量'],'advertising group candidate order')
     check(results,group['🐟 漏网之鱼']['proxies']==['DIRECT','🌍 国外流量','🎯 国内流量'],'MATCH group candidate order')
     check(results,group['🎯 国内流量']['proxies'][0]=='DIRECT','CN group defaults DIRECT')
     check(results,group['🌍 国外流量']['proxies'][0]=='🚀 PROXY','foreign group defaults total entry')
-    check(results,[g['type'] for g in canonical['proxy-groups']]==['select']*16+['url-test']*8+['select'],'url-test groups follow selectors and chain selector is last')
+    check(results,[g['type'] for g in canonical['proxy-groups']]==['select']*10+['url-test']*8+['select']*8,'business selectors, url-test groups, chain/PROXY-2 and regional manual selectors in order')
     check(results,len(group['♻️ 全局自动']['proxies'])==6 and len(group['🤖 AI 自动']['proxies'])==5,'nested AUTO group sizes')
     check(results,not any('香港' in x for x in group['🤖 AI 自动']['proxies']),'AI automatic excludes HK')
     check(results,group['🚀 PROXY']['include-all-providers'] is True,'total includes all providers')
@@ -76,7 +82,7 @@ def main(argv=None):
     gp=[line for line in text.splitlines() if line.startswith('- {name:')]
     check(results,sum(line.strip()=='interval: 86400' for line in text.splitlines())==23 and 'interval: 172800\n' not in text,'23 daily rule-provider refresh intervals')
     check(results,'# proxy-providers:\n' in text and '#     interval: 86400\n' in text,'commented provider template exists')
-    check(results,len(gp)==25 and all(line.rstrip().endswith('}') for line in gp),'25 single-line group maps')
+    check(results,len(gp)==26 and all(line.rstrip().endswith('}') for line in gp),'26 single-line group maps')
     ff=[l for l in text.splitlines() if 'fake-ip-filter:' in l and 'fake-ip-filter-mode' not in l]
     check(results,len(ff)==1 and ff[0].lstrip().startswith('fake-ip-filter: [') and ff[0].rstrip().endswith(']'),'fake-ip-filter array is single-line')
     # Verify converter base and both INIs are derived from the canonical profile.

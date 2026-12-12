@@ -1,8 +1,16 @@
 # Mihomo 配置与 Subconverter 模板
 
-`mihomo-native.yaml` 是公开的配置模板。它不含生效的 `proxy-providers`，只保留注释示例。需要订阅时，使用 `mihomo.py providers` 生成一份包含 Provider 的独立配置；不要把带真实订阅 URL 的输出公开分享。
+## 文件说明
 
-`converter-base.yaml`、`standard/subconverter-standard.ini` 和 `extended/subconverter-extended.ini` 由原生模板生成。`lib/` 存放实现代码，日常只运行根目录的 `mihomo.py`。
+| 文件 / 目录 | 说明 |
+| --- | --- |
+| `mihomo-native.yaml` | 公开的 Mihomo 原生配置模板（不含生效的 `proxy-providers`，仅保留注释示例）。需要订阅时，使用 `mihomo.py providers` 生成包含 Provider 的独立配置；不要把带真实订阅 URL 的输出公开分享。 |
+| `port-proxy-extend.js` | 端口代理拓展配置（Clash Verge Rev 全局扩展脚本），封装了 `addPortListeners(config)` 函数，可为多个本地端口自动生成独立的 `select` 策略组与 `listeners`，互不干扰且不影响 TUN 模式。 |
+| `mihomo.py` | 根目录统一命令行入口，用于导入订阅 Provider、构建/检查转换器模板、离线校验及 Subconverter 转换后处理。 |
+| `converter-base.yaml` | 由 `mihomo-native.yaml` 自动生成的 Subconverter 共享基础配置（包含 DNS、TUN、规则与 Rule Providers）。 |
+| `standard/subconverter-standard.ini` | 由 `mihomo-native.yaml` 自动生成的标准版 Subconverter 转换模板（展开为静态节点）。 |
+| `extended/subconverter-extended.ini` | 由 `mihomo-native.yaml` 自动生成的增强版 Subconverter 转换模板（保留远程 `proxy-providers`）。 |
+| `lib/` | 存放 `mihomo.py` 各子命令的具体实现代码，日常无需直接调用。 |
 
 ## 环境与命令
 
@@ -53,7 +61,7 @@ uv run --no-project --with pyyaml python3 mihomo.py check
 uv run --no-project --with pyyaml python3 mihomo.py verify
 ```
 
-`check` 和 `verify` 都不会写文件。原生模板有 24 个策略组：16 个 `select` 在前，8 个 `url-test` 在后。地区手动组定义筛选正则，对应自动组通过 YAML 引用复用。`converter-base.yaml` 保存 DNS、TUN、规则等共享内容，转换后由脚本恢复完整策略组及其顺序。
+`check` 和 `verify` 都不会写文件。原生模板有 26 个策略组：10 个业务 `select` 组在前，8 个 `url-test` 自动组在中，`🛫 链式前置`、`🚀 PROXY2` 与 6 个地区手动 `select` 组在后。地区自动组定义筛选正则，对应手动组通过 YAML 引用复用。`converter-base.yaml` 保存 DNS、TUN、规则等共享内容，转换后由脚本恢复完整策略组及其顺序。
 
 ## 使用 Subconverter
 

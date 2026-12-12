@@ -60,8 +60,8 @@ def prepare(converter_output, backend, source=None):
                     matched=[name for name in names if not compiled.search(name)]
                 else:
                     matched=list(names)
-                if group['name']=='🚀 PROXY':
-                    # Keep 13 grouped choices + DIRECT before raw nodes.
+                if group.get('proxies'):
+                    # Preserve static group/policy candidates before raw nodes.
                     group['proxies']=list(group['proxies'])+[n for n in matched if n not in group['proxies']]
                 else:
                     # Empty provider-derived groups cannot work as url-test/select.
